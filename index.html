@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    text-align:center;
+    padding:20px;
+}
+
+h1{
+    margin-bottom:20px;
+}
+
+.card{
+    background:white;
+    padding:15px;
+    margin:15px auto;
+    border-radius:15px;
+    max-width:400px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+img{
+    width:100%;
+    border-radius:12px;
+}
+
+input{
+    width:90%;
+    padding:10px;
+    margin-top:10px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    text-align:center;
+}
+
+button{
+    padding:12px 20px;
+    margin-top:20px;
+    border:none;
+    border-radius:10px;
+    background:black;
+    color:white;
+    cursor:pointer;
+}
+
+.correct{
+    color:green;
+    font-weight:bold;
+}
+
+.wrong{
+    color:red;
+    font-weight:bold;
+}
+
+#scoreBox{
+    margin-top:20px;
+    font-size:22px;
+    font-weight:bold;
+}
+
+#history{
+    margin-top:30px;
+    background:white;
+    padding:10px;
+    border-radius:10px;
+    max-width:400px;
+    margin-inline:auto;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧠 Image Quiz</h1>
+
+<div id="quiz"></div>
+
+<div id="scoreBox"></div>
+
+<div id="history"></div>
+
+<script>
+
+// 📌 Questions
+let questions = [
+
+    { image:"images/ph1.jpeg", answer:"Piercing mouthpart" },
+    { image:"images/ph2.jpeg", answer:"Sponging mouthpart" },
+    { image:"images/ph3.jpeg", answer:"Capitate antennae" },
+    { image:"images/ph4.jpeg", answer:"Malpighian tubule" },
+    { image:"images/ph5.jpeg", answer:"Filiform antennae" },
+    { image:"images/ph6.jpeg", answer:"Chewing mouthpart" },
+    { image:"images/ph7.jpeg", answer:"Setaceous antennae" },
+    { image:"images/ph8.jpeg", answer:"Stylate antennae" },
+    { image:"images/ph9.jpeg", answer:"Plumose antennae" },
+    { image:"images/ph10.jpeg", answer:"Geniculate antennae" },
+    { image:"images/ph11.jpeg", answer:"Moniliform antennae" },
+    { image:"images/ph12.jpeg", answer:"Serrate antennae" },
+    { image:"images/ph13.jpeg", answer:"Aristate antennae" },
+    { image:"images/ph14.jpeg", answer:"Bipectinate antennae" },
+    { image:"images/ph15.jpeg", answer:"Biting mouthpart" },
+    { image:"images/ph16.jpeg", answer:"Spiracle" },
+    { image:"images/ph17.jpeg", answer:"Pectinate antennae" },
+    { image:"images/ph18.jpeg", answer:"Clavate antennae" },
+    { image:"images/ph19.jpeg", answer:"Lamellate antennae" },
+    { image:"images/ph20.jpeg", answer:"Pilose antennae" },
+    { image:"images/ph21.jpeg", answer:"Flabellate antennae" },
+    { image:"images/ph22.jpeg", answer:"Sucking mouthpart" }
+
+];
+
+// 🔀 Shuffle
+questions = questions.sort(() => Math.random() - 0.5);
+
+let currentQuestion = 0;
+let score = 0;
+let answered = [];
+
+// 📍 Elements
+const quizDiv = document.getElementById("quiz");
+
+// 🚀 Start
+showQuestion();
+
+// 📌 Show Question
+function showQuestion(){
+
+    let q = questions[currentQuestion];
+
+    quizDiv.innerHTML = `
+    
+    <div class="card">
+
+        <img src="${q.image}">
+
+        <h3>
+        Question ${currentQuestion + 1} / ${questions.length}
+        </h3>
+
+        <input 
+            type="text" 
+            id="answerInput"
+            placeholder="اكتب الإجابة"
+            autocomplete="off"
+        >
+
+        <div id="result"></div>
+
+        <br>
+<br>
+
+<div style="
+display:flex;
+justify-content:center;
+gap:10px;
+margin-top:15px;
+flex-wrap:wrap;
+">
+
+    <button onclick="previousQuestion()">
+    ⬅ السابق
+    </button>
+
+    <button onclick="checkAnswer()">
+    الإجابة
+    </button>
+
+    <button onclick="nextQuestion()">
+    التالي ➡
+    </button>
+
+</div>
+    
+    `;
+
+    // Enter key
+    document.getElementById("answerInput")
+    .addEventListener("keypress", function(e){
+
+        if(e.key === "Enter"){
+            checkAnswer();
+        }
+
+    });
+
+}
+
+function checkAnswer(){
+
+    let input = document.getElementById("answerInput");
+    let result = document.getElementById("result");
+
+    let userAnswer = input.value.trim().toLowerCase();
+
+    let correctAnswer =
+    questions[currentQuestion]
+    .answer
+    .toLowerCase();
+
+    if(answered[currentQuestion]) return;
+
+    answered[currentQuestion] = true;
+
+    if(userAnswer === correctAnswer){
+
+        result.innerHTML = "✅ Correct";
+        result.className = "correct";
+
+        score++;
+
+    }else{
+
+        result.innerHTML =
+        "❌ Wrong <br> Correct Answer: " +
+        questions[currentQuestion].answer;
+
+        result.className = "wrong";
+    }
+
+    // ⏭ Move automatically
+    setTimeout(() => {
+
+        if(currentQuestion < questions.length - 1){
+
+            currentQuestion++;
+            showQuestion();
+
+        }else{
+
+            finishQuiz();
+
+        }
+
+    }, 1200);
+
+}
+
+// ➡ Next
+function nextQuestion(){
+
+    checkAnswer();
+
+}
+
+// ⬅ Previous
+function previousQuestion(){
+
+    if(currentQuestion > 0){
+
+        currentQuestion--;
+        showQuestion();
+
+    }
+
+}
+
+// 🏁 Finish
+function finishQuiz(){
+
+    let wrongAnswers =
+    questions.length - score;
+
+    quizDiv.innerHTML = `
+
+    <div class="card">
+
+        <h2>🎉 انتهى الاختبار</h2>
+
+        <h1>
+        ${score} / ${questions.length}
+        </h1>
+
+        <h3>
+        ❌ عدد الأخطاء: ${wrongAnswers}
+        </h3>
+
+    </div>
+
+    `;
+
+    // 💾 Save history
+    let history =
+    JSON.parse(localStorage.getItem("results"))
+    || [];
+
+    history.push({
+
+        date: new Date().toLocaleString(),
+        score: score,
+        total: questions.length
+
+    });
+
+    localStorage.setItem(
+        "results",
+        JSON.stringify(history)
+    );
+
+}
+
+</script>
+</body>
+</html>
